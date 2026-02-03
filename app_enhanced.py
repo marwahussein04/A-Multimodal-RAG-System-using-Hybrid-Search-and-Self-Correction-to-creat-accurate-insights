@@ -276,7 +276,7 @@ def sidebar_content():
                 stats = st.session_state.performance_monitor.get_statistics()
                 st.markdown(f"""
 - **Queries:** {stats['total_queries']}
-- **Avg Latency:** {stats['avg_latency_ms']:.0f}ms
+- **Avg Latency:** {stats.get('avg_latency_ms', 0):.0f}ms
 - **Success Rate:** {stats['success_rate']:.1%}
                 """)
             
