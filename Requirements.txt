@@ -1,0 +1,76 @@
+# Core Streamlit & Web Framework
+streamlit==1.31.0
+streamlit-chat==0.1.1
+streamlit-extras==0.3.6
+
+# AI & LLM
+groq==0.4.2
+langchain==0.1.9
+langchain-community==0.0.24
+langchain-groq==0.0.3
+langchain-text-splitters==0.0.1
+
+# Vector Database & Embeddings
+chromadb==0.4.22
+faiss-cpu==1.7.4
+sentence-transformers==2.3.1
+
+# 🆕 Advanced Retrieval & Ranking
+rank-bm25==0.2.2
+transformers==4.36.2
+
+# Document Processing
+unstructured[all-docs]==0.12.4
+python-docx==1.1.0
+python-pptx==0.6.23
+openpyxl==3.1.2
+pandas==2.2.0
+tabulate==0.9.0
+
+# PDF Processing
+pypdf2==3.0.1
+pdfplumber==0.10.4
+pdf2image==1.17.0
+pdfminer.six==20231228
+pikepdf==8.12.0
+
+# Image Processing
+pillow==10.2.0
+opencv-python==4.9.0.80
+pytesseract==0.3.10
+
+# OCR & Vision
+easyocr==1.7.1
+
+# Audio Processing  
+SpeechRecognition==3.10.1
+pydub==0.25.1
+
+# Web Scraping & HTML
+beautifulsoup4==4.12.3
+lxml==5.1.0
+html5lib==1.1
+
+# 🆕 Evaluation & Metrics
+nltk==3.8.1
+rouge-score==0.1.2
+
+# 🆕 Monitoring & Logging
+wandb==0.16.2
+mlflow==2.9.2
+python-json-logger==2.0.7
+
+# Utilities
+python-magic==0.4.27
+filetype==1.2.0
+python-dotenv==1.0.1
+requests==2.31.0
+tqdm==4.66.1
+numpy==1.26.4
+scipy==1.11.4
+
+# Testing & Quality
+pytest==7.4.3
+pytest-cov==4.1.0
+black==23.12.1
+flake8==7.0.0

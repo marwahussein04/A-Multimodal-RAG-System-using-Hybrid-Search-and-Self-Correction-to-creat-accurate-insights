@@ -1,0 +1,9 @@
+.env
+__pycache__/
+venv/
+env/
+cache/
+uploads/
+vector_db/
+memory/
+*.log
