@@ -1,5 +1,5 @@
 """
-🔍 Advanced Hybrid Retrieval System
+🔍 Advanced Hybrid Retrieval System - FULLY FIXED VERSION
 Combines BM25 (keyword) + Vector Search (semantic) + Reranking
 """
 
@@ -164,7 +164,14 @@ class HybridRetriever:
         if not self.vector_store:
             return []
         
-        results = self.vector_store.search(query, n_results=top_k)
+        # Try both n_results and top_k for compatibility
+        try:
+            results = self.vector_store.search(query, top_k=top_k)
+        except:
+            try:
+                results = self.vector_store.search(query, n_results=top_k)
+            except:
+                return []
         
         # Format results
         formatted_results = []
@@ -173,7 +180,7 @@ class HybridRetriever:
             similarity = 1.0 - (result.get('distance', 0) if result.get('distance') else 0)
             
             formatted_results.append({
-                'document': result['document'],
+                'document': result.get('document', result.get('text', result.get('content', ''))),
                 'doc_id': result.get('id', ''),
                 'metadata': result.get('metadata', {}),
                 'vector_score': float(similarity),
@@ -225,37 +232,37 @@ class HybridRetriever:
             all_docs[doc_id]['vector_rank'] = rank
         
         # Sort by RRF score
-        sorted_docs = sorted(
-            all_docs.values(), 
-            key=lambda x: x['rrf_score'], 
+        ranked_results = sorted(
+            all_docs.values(),
+            key=lambda x: x['rrf_score'],
             reverse=True
         )
         
-        return sorted_docs
+        return ranked_results
     
     def _rerank_results(self, 
                        query: str, 
                        results: List[Dict], 
                        top_k: int = 10) -> List[Dict[str, Any]]:
         """
-        Rerank results using CrossEncoder
+        Rerank results using cross-encoder
         
         Args:
-            query: Search query
-            results: Initial search results
-            top_k: Number of final results
+            query: Original query
+            results: Initial results to rerank
+            top_k: Number of top results to return
             
         Returns:
             Reranked results
         """
-        if not results or not self.reranker_available:
+        if not self.reranker_available or not results:
             return results[:top_k]
         
-        # Prepare pairs for reranker
-        pairs = [[query, result['document']] for result in results]
-        
-        # Get reranking scores
         try:
+            # Prepare query-document pairs
+            pairs = [[query, r['document']] for r in results]
+            
+            # Get reranking scores
             rerank_scores = self.reranker.predict(pairs)
             
             # Add rerank scores to results
@@ -277,12 +284,12 @@ class QueryDecomposer:
     Decomposes complex queries into simpler sub-queries
     """
     
-    def __init__(self, ai_engine):
+    def __init__(self, ai_engine=None):
         """
         Initialize query decomposer
         
         Args:
-            ai_engine: AI engine instance for generating sub-queries
+            ai_engine: AI engine instance for generating sub-queries (optional)
         """
         self.ai_engine = ai_engine
     
@@ -300,6 +307,10 @@ class QueryDecomposer:
         # Detect if query is complex enough to decompose
         if not self._is_complex_query(query):
             return [query]  # Return original if simple
+        
+        # If no AI engine, return original query
+        if not self.ai_engine:
+            return [query]
         
         prompt = f"""Break this complex question into {max_subqueries} simpler, focused sub-questions that together would answer the main question.
 
@@ -371,7 +382,7 @@ class ContextualCompressor:
         Initialize contextual compressor
         
         Args:
-            ai_engine: AI engine for intelligent compression
+            ai_engine: AI engine for intelligent compression (optional)
         """
         self.ai_engine = ai_engine
     
@@ -406,10 +417,8 @@ class ContextualCompressor:
                                documents: List[str], 
                                target_length: int) -> str:
         """Extract most relevant sentences"""
-        from sentence_transformers import SentenceTransformer, util
-        
-        # Initialize embedder if needed
         try:
+            from sentence_transformers import SentenceTransformer, util
             embedder = SentenceTransformer('all-MiniLM-L6-v2')
         except:
             # Fallback to simple compression
@@ -454,6 +463,10 @@ class ContextualCompressor:
                                 documents: List[str], 
                                 target_length: int) -> str:
         """AI-powered abstractive compression"""
+        if not self.ai_engine:
+            combined = "\n\n".join(documents)
+            return combined[:target_length]
+        
         combined_docs = "\n\n".join(documents)
         
         prompt = f"""Given this query: "{query}"
